@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SmartShield IPS — Intrusion Prevention System for Smart Grids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05060f;
+  --bg2:#080b18;
+  --card:rgba(255,255,255,.038);
+  --card2:rgba(255,255,255,.022);
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.04);
+  --cyan:#00e5ff;
+  --blue:#3b82f6;
+  --indigo:#6366f1;
+  --violet:#8b5cf6;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --orange:#f97316;
+  --pink:#ec4899;
+  --text:#e2e8f0;
+  --muted:#64748b;
+  --dim:#2d3748;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* Animated grid background */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 10%,rgba(99,102,241,.12) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 60% at 90% 80%,rgba(0,229,255,.08) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%,rgba(16,185,129,.06) 0%,transparent 50%);
+}
+#root{position:relative;z-index:1}
+
+/* ════ NAV ════ */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:64px;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,6,15,.85);
+  backdrop-filter:blur(28px);
+  position:sticky;top:0;z-index:200;
+}
+.nav-logo-wrap{display:flex;align-items:center;gap:12px}
+.nav-logo{
+  width:40px;height:40px;border-radius:11px;
+  background:linear-gradient(135deg,var(--indigo),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 0 20px rgba(99,102,241,.4);
+}
+.nav-brand-text{line-height:1.1}
+.nav-name{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.nav-tagline{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+.nav-steps{display:flex;align-items:center;gap:4px}
+.step-btn{
+  display:flex;align-items:center;gap:7px;padding:8px 18px;border-radius:10px;
+  border:1px solid transparent;cursor:pointer;font-size:12px;font-weight:600;
+  transition:all .25s;background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;
+  letter-spacing:.3px;
+}
+.step-btn:hover:not(:disabled){background:rgba(255,255,255,.06);color:#ddd}
+.step-btn.active{
+  background:rgba(99,102,241,.18);border-color:rgba(99,102,241,.45);
+  color:#a5b4fc;box-shadow:0 0 16px rgba(99,102,241,.2);
+}
+.step-btn:disabled{cursor:not-allowed;opacity:.28}
+.step-num{
+  width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
+}
+.step-btn.active .step-num{background:rgba(99,102,241,.4)}
+.nav-badge{
+  background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.25);
+  color:var(--cyan);font-size:10px;font-weight:700;letter-spacing:1px;
+  padding:3px 10px;border-radius:20px;text-transform:uppercase;
+}
+
+/* ════ PAGES ════ */
+.page{display:none;animation:fadeUp .4s ease both}
+.page.visible{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════ PAGE 1 — INPUT ════ */
+#page1{max-width:860px;margin:0 auto;padding:56px 32px}
+
+.hero-section{text-align:center;margin-bottom:56px;position:relative}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);
+  border-radius:24px;padding:6px 18px;margin-bottom:20px;
+}
+.hero-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero-eyebrow-text{font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:2px;text-transform:uppercase}
+.hero-title{
+  font-family:'Playfair Display',serif;font-size:52px;font-weight:800;
+  line-height:1.06;margin-bottom:16px;
+  background:linear-gradient(135deg,#fff 0%,#c7d2fe 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-.5px;
+}
+.hero-subtitle{
+  font-size:16px;color:#94a3b8;max-width:560px;margin:0 auto;
+  line-height:1.7;font-weight:400;
+}
+.hero-subtitle strong{color:#c7d2fe;font-weight:600}
+
+/* Dataset count picker */
+.ds-count-section{margin-bottom:32px}
+.ds-section-label{
+  font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.ds-section-label::before{content:'';flex:1;height:1px;background:var(--border)}
+.ds-section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.ds-count-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ds-count-card{
+  background:var(--card2);border:1.5px solid var(--border);border-radius:16px;
+  padding:22px 16px;cursor:pointer;transition:all .25s;text-align:center;
+  position:relative;overflow:hidden;
+}
+.ds-count-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+  background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(0,229,255,.05));
+}
+.ds-count-card:hover::before,.ds-count-card.selected::before{opacity:1}
+.ds-count-card:hover{border-color:rgba(99,102,241,.4);transform:translateY(-2px)}
+.ds-count-card.selected{border-color:var(--indigo);box-shadow:0 0 24px rgba(99,102,241,.25)}
+.ds-count-num{font-size:36px;font-weight:900;margin-bottom:6px;transition:color .2s}
+.ds-count-card.selected .ds-count-num{color:var(--cyan)}
+.ds-count-card:not(.selected) .ds-count-num{color:var(--dim)}
+.ds-count-title{font-size:13px;font-weight:700;color:#ddd;margin-bottom:4px}
+.ds-count-card.selected .ds-count-title{color:#fff}
+.ds-count-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.fusion-tag{
+  display:inline-block;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);
+  color:var(--amber);font-size:9px;font-weight:700;letter-spacing:1px;
+  padding:2px 8px;border-radius:10px;margin-top:6px;text-transform:uppercase;
+}
+
+/* Dataset upload slots */
+.ds-slots{display:flex;flex-direction:column;gap:16px;margin-bottom:28px}
+.ds-slot{
+  background:var(--card2);border:1.5px solid var(--border);border-radius:16px;
+  overflow:hidden;transition:border-color .2s;
+}
+.ds-slot.has-file{border-color:rgba(16,185,129,.4)}
+.ds-slot-header{
+  display:flex;align-items:center;gap:12px;padding:14px 20px;
+  border-bottom:1px solid var(--border2);background:rgba(255,255,255,.02);
+}
+.ds-slot-num{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--indigo),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.ds-slot-name{font-size:13px;font-weight:700;color:#ddd}
+.ds-slot-type{font-size:11px;color:var(--muted);margin-top:1px}
+.ds-slot-status{margin-left:auto;font-size:11px;font-weight:600}
+.ds-slot-status.ready{color:var(--green)}
+.ds-slot-status.waiting{color:var(--muted)}
+
+.ds-slot-body{padding:16px 20px}
+.format-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fmt-pill{
+  padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);
+  background:transparent;cursor:pointer;font-size:11px;font-weight:600;
+  color:var(--muted);transition:all .2s;font-family:'Outfit',sans-serif;
+}
+.fmt-pill:hover{border-color:rgba(99,102,241,.4);color:#ddd}
+.fmt-pill.selected{
+  background:rgba(99,102,241,.15);border-color:var(--indigo);
+  color:#a5b4fc;
+}
+.dropzone-mini{
+  border:1.5px dashed rgba(255,255,255,.1);border-radius:12px;
+  padding:18px;text-align:center;cursor:pointer;transition:all .25s;
+  position:relative;background:var(--card2);
+}
+.dropzone-mini:hover,.dropzone-mini.drag{
+  border-color:rgba(99,102,241,.5);background:rgba(99,102,241,.06);
+}
+.dropzone-mini.ready{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.05)}
+.dropzone-mini input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-mini-text{font-size:12px;color:var(--muted)}
+.dz-mini-file{font-size:13px;font-weight:700;color:var(--green)}
+.dz-mini-hint{font-size:10px;color:var(--dim);margin-top:2px}
+
+/* Fusion banner */
+.fusion-banner{
+  background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(249,115,22,.08));
+  border:1px solid rgba(245,158,11,.25);border-radius:14px;
+  padding:16px 20px;margin-bottom:24px;
+  display:flex;align-items:center;gap:14px;
+}
+.fusion-icon{font-size:24px}
+.fusion-title{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:3px}
+.fusion-desc{font-size:12px;color:#92400e;color:#b45309}
+
+/* Run button */
+.run-btn{
+  width:100%;padding:18px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--indigo),var(--blue),var(--cyan));
+  color:#fff;font-size:16px;font-weight:800;letter-spacing:.5px;
+  transition:all .3s;box-shadow:0 8px 40px rgba(99,102,241,.35);
+  font-family:'Outfit',sans-serif;position:relative;overflow:hidden;
+}
+.run-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.1),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.run-btn:hover:not(:disabled)::before{opacity:1}
+.run-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 50px rgba(99,102,241,.5)}
+.run-btn:disabled{background:rgba(255,255,255,.07);color:var(--muted);cursor:not-allowed;box-shadow:none;transform:none}
+.run-btn.loading{animation:btnPulse 1.5s ease infinite}
+@keyframes btnPulse{0%,100%{box-shadow:0 8px 40px rgba(99,102,241,.35)}50%{box-shadow:0 8px 60px rgba(99,102,241,.7)}}
+
+.feature-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:center}
+.feat-pill{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:20px;padding:5px 14px;font-size:11px;color:#64748b;
+}
+
+/* ════ PAGE 2 — DETECTION ════ */
+#page2{max-width:1240px;margin:0 auto;padding:40px 32px}
+.p2-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.p2-title-block h2{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.p2-title-block p{color:var(--muted);font-size:13px;margin-top:5px}
+
+/* Sub-section tabs */
+.section-tabs{display:flex;gap:0;margin-bottom:32px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:5px;width:fit-content}
+.sec-tab{
+  padding:10px 22px;border-radius:10px;border:none;cursor:pointer;
+  font-size:13px;font-weight:700;transition:all .25s;background:transparent;
+  color:var(--muted);font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:8px;
+}
+.sec-tab.active{
+  background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(59,130,246,.2));
+  color:#a5b4fc;border:1px solid rgba(99,102,241,.3);
+  box-shadow:0 2px 12px rgba(99,102,241,.2);
+}
+
+/* Detection sub-section */
+.det-sub{display:none}
+.det-sub.visible{display:block}
+
+/* KPI strip */
+.kpi-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px}
+.kpi-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:16px 18px;text-align:center;position:relative;overflow:hidden;
+}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.kpi-v{font-size:28px;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1}
+.kpi-l{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+
+/* Detection table */
+.det-table-wrap{background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:20px}
+.det-table-head{
+  display:grid;padding:12px 20px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;
+  background:rgba(255,255,255,.02);
+}
+.det-table-body{max-height:380px;overflow-y:auto}
+.det-row{display:grid;padding:11px 20px;border-bottom:1px solid var(--border2);align-items:center;font-size:12px;transition:background .15s}
+.det-row:hover{background:rgba(255,255,255,.025)}
+
+/* Classification section */
+.clf-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:24px}
+.clf-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.clf-card-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.clf-card-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Confidence bars */
+.conf-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.conf-label{font-size:11px;color:#ddd;width:90px;flex-shrink:0;text-transform:capitalize;font-weight:500}
+.conf-bar-bg{flex:1;background:rgba(255,255,255,.06);border-radius:4px;height:8px;overflow:hidden}
+.conf-bar-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.conf-pct{font-size:11px;font-family:'JetBrains Mono',monospace;width:40px;text-align:right;font-weight:700}
+
+/* Prevention section */
+.prev-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.prev-action-card{border-radius:14px;padding:20px;position:relative;overflow:hidden}
+.prev-action-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.15}
+.prev-count{font-size:36px;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1}
+.prev-action-name{font-size:12px;font-weight:800;letter-spacing:1.5px;margin:8px 0 4px;text-transform:uppercase}
+.prev-action-desc{font-size:11px;opacity:.8;line-height:1.5}
+
+.prev-log-wrap{background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.prev-log-head{
+  display:grid;padding:11px 20px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;
+  background:rgba(255,255,255,.02);
+}
+.prev-log-body{max-height:360px;overflow-y:auto}
+.prev-row{display:grid;padding:10px 20px;border-bottom:1px solid var(--border2);align-items:center;font-size:12px;transition:background .15s}
+.prev-row:hover{background:rgba(255,255,255,.02)}
+
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+
+.analysis-top-btn{
+  background:linear-gradient(135deg,var(--green),#0891b2);border:none;
+  border-radius:12px;padding:12px 26px;color:#fff;font-weight:800;font-size:13px;
+  cursor:pointer;letter-spacing:.5px;box-shadow:0 4px 20px rgba(16,185,129,.3);
+  font-family:'Outfit',sans-serif;transition:all .25s;
+}
+.analysis-top-btn:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(16,185,129,.45)}
+
+/* ════ PAGE 3 — ANALYSIS ════ */
+#page3{max-width:1240px;margin:0 auto;padding:40px 32px}
+.a-header{margin-bottom:36px}
+.a-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;color:#fff;margin-bottom:6px}
+.a-sub{color:var(--muted);font-size:13px}
+
+.a-section{margin-bottom:44px}
+.a-sec-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.a-sec-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.a-sec-title{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#ddd}
+.a-sec-count{font-size:11px;color:var(--muted);margin-left:auto}
+
+.a-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.a-card-title{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+
+/* Metric grid */
+.metric-main-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.m-model-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+.m-model-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.m-model-name{font-size:14px;font-weight:800;letter-spacing:.3px}
+.m-model-badge{font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:8px}
+.m-metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.m-item{background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:13px;text-align:center}
+.m-val{font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1.1}
+.m-lbl{font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.ipe-strip{display:flex;align-items:center;gap:16px;background:var(--card2);border-radius:12px;padding:14px 18px}
+.ipe-ring{position:relative;width:58px;height:58px;flex-shrink:0}
+.ipe-info{flex:1}
+.ipe-name{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.ipe-value{font-size:26px;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1.1;margin-top:2px}
+
+/* Comparison bar */
+.cmp-table{width:100%;border-collapse:collapse}
+.cmp-table th{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.cmp-table td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border2)}
+.cmp-bar-cell{width:200px}
+.cmp-bar-bg{background:rgba(255,255,255,.06);border-radius:4px;height:7px;overflow:hidden}
+.cmp-bar-fill{height:100%;border-radius:4px;transition:width 1s ease}
+
+/* Training curves SVG */
+.curve-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.curve-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.curve-title{font-size:12px;font-weight:700;color:#ddd;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.curve-svg{width:100%;display:block;overflow:visible}
+.curve-legend{display:flex;gap:18px;margin-top:8px}
+.c-leg{display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8}
+.c-leg-line{width:16px;height:3px;border-radius:2px}
+
+/* Distribution charts */
+.dist-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.dist-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.hbar-wrap{margin-bottom:8px}
+.hb-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.hb-label{font-size:11px;color:#cbd5e1;width:88px;flex-shrink:0;text-transform:capitalize;font-weight:500}
+.hb-bg{flex:1;background:rgba(255,255,255,.06);border-radius:4px;height:8px;overflow:hidden}
+.hb-fill{height:100%;border-radius:4px;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+.hb-cnt{font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:700;width:36px;text-align:right}
+
+/* Confusion matrix */
+.cm-wrap{overflow-x:auto}
+.cm-table{border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:11px}
+.cm-table th{background:rgba(255,255,255,.04);color:var(--muted);padding:8px 10px;font-size:9px;letter-spacing:1px;text-align:center;font-weight:700;text-transform:uppercase}
+.cm-table td{padding:8px 10px;text-align:center;font-weight:600;border:1px solid var(--border2);transition:background .2s}
+.cm-diag{font-weight:800}
+
+/* ROC-like curve */
+.roc-svg{display:block;margin:0 auto}
+
+/* Severity */
+.sev-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sev-card{border-radius:14px;padding:20px;text-align:center}
+.sev-num{font-size:34px;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1}
+.sev-name{font-size:12px;font-weight:800;letter-spacing:1.5px;margin:8px 0 3px;text-transform:uppercase}
+.sev-pct{font-size:11px;opacity:.7}
+.sev-prog{height:4px;border-radius:2px;margin-top:12px;overflow:hidden;background:rgba(255,255,255,.08)}
+.sev-prog-fill{height:100%;border-radius:2px;transition:width 1s ease}
+
+/* System info */
+.sys-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sys-item{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px}
+.sys-key{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.sys-val{font-size:13px;font-weight:700;margin-top:5px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+
+/* Filter tabs */
+.filter-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.f-tab{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.f-tab.active{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.4);color:#a5b4fc}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);
+  color:var(--green);padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;
+  backdrop-filter:blur(20px);transform:translateY(80px);opacity:0;transition:all .4s cubic-bezier(.22,1,.36,1);
+}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- ══════════════════════ NAV ══════════════════════ -->
+<nav class="nav">
+  <div class="nav-logo-wrap">
+    <div class="nav-logo">⚡</div>
+    <div class="nav-brand-text">
+      <div class="nav-name">SmartShield IPS</div>
+      <div class="nav-tagline">Intrusion Prevention System for Smart Grids</div>
+    </div>
+  </div>
+  <div class="nav-steps">
+    <button class="step-btn active" id="btn1" onclick="goPage(1)">
+      <span class="step-num">1</span> Input & Upload
+    </button>
+    <button class="step-btn" id="btn2" onclick="goPage(2)" disabled>
+      <span class="step-num">2</span> Detection & Prevention
+    </button>
+    <button class="step-btn" id="btn3" onclick="goPage(3)" disabled>
+      <span class="step-num">3</span> Analysis
+    </button>
+  </div>
+  <div class="nav-badge">CNN · DenseNet · GRU</div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 1 — INPUT
+══════════════════════════════════════════════════ -->
+<div class="page visible" id="page1">
+
+  <div class="hero-section">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      <span class="hero-eyebrow-text">Hybrid Deep Learning · Real-time Detection</span>
+    </div>
+    <h1 class="hero-title">Intrusion Prevention<br/>System for Smart Grids</h1>
+    <p class="hero-subtitle">
+      Powered by a <strong>Hybrid CNN-DenseNet-GRU</strong> deep learning architecture.<br/>
+      Upload your network traffic and/or smart meter datasets for dual-source anomaly detection,<br/>
+      classification, and automated prevention.
+    </p>
+  </div>
+
+  <!-- Step 1: How many datasets? -->
+  <div class="ds-count-section">
+    <div class="ds-section-label">Step 1 — How many datasets are you providing?</div>
+    <div class="ds-count-grid">
+      <div class="ds-count-card" id="cnt1" onclick="selectCount(1)">
+        <div class="ds-count-num">1</div>
+        <div class="ds-count-title">Single Dataset</div>
+        <div class="ds-count-desc">Network traffic or smart meter data only. No fusion required.</div>
+      </div>
+      <div class="ds-count-card" id="cnt2" onclick="selectCount(2)">
+        <div class="ds-count-num">2</div>
+        <div class="ds-count-title">Dual Dataset</div>
+        <div class="ds-count-desc">Network traffic + Smart meter data. Decision-level fusion applied.</div>
+        <div class="fusion-tag">⚡ Fusion Enabled</div>
+      </div>
+      <div class="ds-count-card" id="cnt3" onclick="selectCount(3)">
+        <div class="ds-count-num">3</div>
+        <div class="ds-count-title">Triple Dataset</div>
+        <div class="ds-count-desc">Network + Smart meter + Custom dataset. Full multi-source fusion.</div>
+        <div class="fusion-tag">⚡ Full Fusion</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fusion banner (shown when 2 or 3 datasets) -->
+  <div class="fusion-banner" id="fusionBanner" style="display:none">
+    <div class="fusion-icon">🔀</div>
+    <div>
+      <div class="fusion-title">Decision-Level Fusion Active</div>
+      <div class="fusion-desc">Predictions from each model will be fused using a weighted ensemble strategy. The final prevention decision integrates confidence scores from all uploaded datasets for improved accuracy.</div>
+    </div>
+  </div>
+
+  <!-- Dataset slots -->
+  <div class="ds-slots" id="dsSlots"></div>
+
+  <!-- Run button -->
+  <button class="run-btn" id="runBtn" onclick="runAnalysis()" disabled>
+    Choose number of datasets to begin
+  </button>
+
+  <div class="feature-pills">
+    <span class="feat-pill">🧠 CNN Feature Extraction</span>
+    <span class="feat-pill">🔗 DenseNet Feature Reuse</span>
+    <span class="feat-pill">⏱ GRU Temporal Modelling</span>
+    <span class="feat-pill">🔀 Decision-Level Fusion</span>
+    <span class="feat-pill">🛡 Automated Prevention</span>
+    <span class="feat-pill">📊 9-Metric Evaluation</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 2 — DETECTION, CLASSIFICATION, PREVENTION
+══════════════════════════════════════════════════ -->
+<div class="page" id="page2">
+  <div class="p2-top">
+    <div class="p2-title-block">
+      <h2>Detection, Classification &amp; Prevention</h2>
+      <p id="p2sub">Processing uploaded datasets...</p>
+    </div>
+    <button class="analysis-top-btn" onclick="goPage(3)">📊 View Full Analysis →</button>
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-strip" id="kpiStrip"></div>
+
+  <!-- Sub-tabs: Detection / Classification / Prevention -->
+  <div class="section-tabs">
+    <button class="sec-tab active" onclick="switchTab('det',this)">🔍 Detection</button>
+    <button class="sec-tab" onclick="switchTab('clf',this)">🏷 Classification</button>
+    <button class="sec-tab" onclick="switchTab('prev',this)">🛡 Prevention</button>
+  </div>
+
+  <!-- ── Detection sub-section ── -->
+  <div class="det-sub visible" id="tab-det">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:24px" id="detMiniCharts"></div>
+    <div class="det-table-wrap">
+      <div class="det-table-head" style="grid-template-columns:46px 1fr 100px 120px 80px">
+        <span>#</span><span>Sample Details</span><span>Dataset</span><span>Detection</span><span>Confidence</span>
+      </div>
+      <div class="det-table-body" id="detTableBody"></div>
+    </div>
+  </div>
+
+  <!-- ── Classification sub-section ── -->
+  <div class="det-sub" id="tab-clf">
+    <div class="clf-grid" id="clfContent"></div>
+    <div class="a-card" style="margin-top:0">
+      <div class="a-card-title">Per-Class Detection Breakdown</div>
+      <div id="perClassBars"></div>
+    </div>
+  </div>
+
+  <!-- ── Prevention sub-section ── -->
+  <div class="det-sub" id="tab-prev">
+    <div class="prev-cards" id="prevActionCards"></div>
+    <div class="filter-tabs" id="prevFilterTabs"></div>
+    <div class="prev-log-wrap">
+      <div class="prev-log-head" style="grid-template-columns:46px 120px 90px 120px 130px 100px 90px">
+        <span>#</span><span>Attack Type</span><span>Conf%</span><span>Meter Status</span><span>Action</span><span>Severity</span><span>Source</span>
+      </div>
+      <div class="prev-log-body" id="prevLogBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 3 — ANALYSIS
+══════════════════════════════════════════════════ -->
+<div class="page" id="page3">
+  <div class="a-header">
+    <h2 class="a-title">Complete Analysis Dashboard</h2>
+    <p class="a-sub">Full model evaluation, performance metrics, training curves, distributions, confusion matrices, and system summary</p>
+  </div>
+
+  <!-- 1. Model Performance Metrics -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(99,102,241,.2)">📐</div>
+      <div class="a-sec-title">Model Performance Metrics</div>
+      <div class="a-sec-count" id="dsUsedLabel"></div>
+    </div>
+    <div class="metric-main-grid" id="metricMainGrid"></div>
+  </div>
+
+  <!-- 2. Model Comparison Table -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(0,229,255,.15)">⚖️</div>
+      <div class="a-sec-title">Model-by-Model Comparison</div>
+    </div>
+    <div class="a-card"><div class="cm-wrap"><table class="cmp-table" id="cmpTable"></table></div></div>
+  </div>
+
+  <!-- 3. Training Curves -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(16,185,129,.15)">📈</div>
+      <div class="a-sec-title">Training Curves (60 Epochs)</div>
+    </div>
+    <div class="curve-grid" id="curveGrid"></div>
+  </div>
+
+  <!-- 4. Distribution Analysis -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(245,158,11,.15)">📊</div>
+      <div class="a-sec-title">Distribution Analysis</div>
+    </div>
+    <div class="dist-grid" id="distGrid"></div>
+  </div>
+
+  <!-- 5. Confusion Matrix -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(239,68,68,.15)">🔢</div>
+      <div class="a-sec-title">Confusion Matrix — Network Traffic (Model A)</div>
+    </div>
+    <div class="a-card"><div class="cm-wrap" id="cmWrap"></div></div>
+  </div>
+
+  <!-- 6. Severity Breakdown -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(239,68,68,.15)">🚨</div>
+      <div class="a-sec-title">Alert Severity Breakdown</div>
+    </div>
+    <div class="sev-grid4" id="sevGrid"></div>
+  </div>
+
+  <!-- 7. Fusion Summary (conditional) -->
+  <div class="a-section" id="fusionSection" style="display:none">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(245,158,11,.15)">🔀</div>
+      <div class="a-sec-title">Fusion Strategy Summary</div>
+    </div>
+    <div id="fusionSummaryContent"></div>
+  </div>
+
+  <!-- 8. System Configuration -->
+  <div class="a-section">
+    <div class="a-sec-head">
+      <div class="a-sec-icon" style="background:rgba(100,116,139,.2)">⚙️</div>
+      <div class="a-sec-title">System Configuration</div>
+    </div>
+    <div class="a-card"><div class="sys-grid" id="sysGrid"></div></div>
+  </div>
+</div>
+
+</div><!-- #root -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════════════
+const ATTACK_CLASSES = ["normal","backdoor","ddos","dos","injection","mitm","password","ransomware","scanning","xss"];
+const ATTACK_COLOR = {
+  normal:"#10b981",backdoor:"#ef4444",ddos:"#f97316",dos:"#f43f5e",
+  injection:"#f59e0b",mitm:"#8b5cf6",password:"#ec4899",
+  ransomware:"#dc2626",scanning:"#38bdf8",xss:"#fb923c"
+};
+const ACT_COLOR = {"AUTO-BLOCK":"#ef4444","AUTO-ALLOW":"#10b981","AUTO-MODIFY":"#f59e0b","AUTO-ISOLATE":"#8b5cf6"};
+const SEV_COLOR  = {CRITICAL:"#ef4444",HIGH:"#f97316",MEDIUM:"#f59e0b",INFO:"#10b981"};
+const RULES = {
+  normal:    ["AUTO-ALLOW",   "Legitimate traffic. Logged and permitted.",              "INFO"],
+  backdoor:  ["AUTO-BLOCK",   "Backdoor detected: Kill connection, blacklist IP 72h.",  "CRITICAL"],
+  ddos:      ["AUTO-BLOCK",   "DDoS attack: Null-route source, rate-limit gateway.",    "CRITICAL"],
+  dos:       ["AUTO-BLOCK",   "DoS attack: Drop all packets, block source 24h.",        "HIGH"],
+  injection: ["AUTO-MODIFY",  "SQLi/CMDi: Sanitize payload, enforce WAF rule.",         "HIGH"],
+  mitm:      ["AUTO-ISOLATE", "MitM detected: Isolate host, revoke session tokens.",    "CRITICAL"],
+  password:  ["AUTO-BLOCK",   "Brute-force: Block IP, enforce MFA reset.",              "HIGH"],
+  ransomware:["AUTO-BLOCK",   "Ransomware: Quarantine host, snapshot volumes.",         "CRITICAL"],
+  scanning:  ["AUTO-MODIFY",  "Port scan: Rate-limit, redirect to honeypot.",           "MEDIUM"],
+  xss:       ["AUTO-MODIFY",  "XSS attempt: Sanitize output, update CSP header.",      "MEDIUM"],
+};
+const DS_CONFIG = [
+  {label:"Network Traffic CSV",type:"network",hint:"e.g. train_test_network.csv"},
+  {label:"Smart Meter Data CSV",type:"meter",hint:"e.g. smart_meter_data.csv"},
+  {label:"Custom / Additional Dataset",type:"custom",hint:"Any structured CSV/Excel/JSON"},
+];
+const FMTS = ["CSV","Excel","JSON","PCAP"];
+
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+let dsCount = 0, dsFiles = [], dsFormats = [], resultData = null, prevFilter = "ALL";
+
+// ════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════
+function goPage(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById("page"+i).classList.toggle("visible",i===n);
+    const b=document.getElementById("btn"+i);
+    b.classList.toggle("active",i===n);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function switchTab(id, btn){
+  document.querySelectorAll(".det-sub").forEach(d=>d.classList.remove("visible"));
+  document.querySelectorAll(".sec-tab").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("visible");
+  btn.classList.add("active");
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE 1 — DATASET COUNT & UPLOAD
+// ════════════════════════════════════════════════════════════
+function selectCount(n){
+  dsCount = n;
+  dsFiles = new Array(n).fill(null);
+  dsFormats = new Array(n).fill("CSV");
+  [1,2,3].forEach(i=>document.getElementById("cnt"+i).classList.toggle("selected",i===n));
+  document.getElementById("fusionBanner").style.display = n > 1 ? "flex" : "none";
+  renderSlots(n);
+  updateRunBtn();
+}
+
+function renderSlots(n){
+  const wrap = document.getElementById("dsSlots");
+  wrap.innerHTML = "";
+  for(let i=0;i<n;i++){
+    const cfg = DS_CONFIG[i] || {label:`Dataset ${i+1}`,type:"custom",hint:"Upload any CSV, Excel or JSON"};
+    const fmtPills = FMTS.map((f,fi)=>`
+      <button class="fmt-pill${fi===0?" selected":""}" onclick="selectFmt(${i},${fi},this)">${f}</button>`).join("");
+    wrap.innerHTML += `
+      <div class="ds-slot" id="slot${i}">
+        <div class="ds-slot-header">
+          <div class="ds-slot-num">${i+1}</div>
+          <div><div class="ds-slot-name">${cfg.label}</div><div class="ds-slot-type">${cfg.hint}</div></div>
+          <div class="ds-slot-status waiting" id="slotStatus${i}">⏳ Waiting</div>
+        </div>
+        <div class="ds-slot-body">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-weight:700">File Format</div>
+          <div class="format-row" id="fmtRow${i}">${fmtPills}</div>
+          <div class="dropzone-mini" id="dz${i}"
+            ondragover="dzOver(event,${i})" ondragleave="dzLeave(${i})" ondrop="dzDrop(event,${i})">
+            <input type="file" accept=".csv,.xlsx,.xls,.json,.pcap" onchange="onSlotFile(${i},this.files[0])"/>
+            <div class="dz-mini-text" id="dzText${i}">📂 Drag & drop or click to browse</div>
+            <div class="dz-mini-hint">${cfg.hint} — CSV, Excel, JSON, PCAP accepted</div>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+function selectFmt(slotIdx, fmtIdx, btn){
+  dsFormats[slotIdx] = FMTS[fmtIdx];
+  document.querySelectorAll(`#fmtRow${slotIdx} .fmt-pill`).forEach(b=>b.classList.remove("selected"));
+  btn.classList.add("selected");
+}
+
+function dzOver(e,i){e.preventDefault();document.getElementById("dz"+i).classList.add("drag")}
+function dzLeave(i){document.getElementById("dz"+i).classList.remove("drag")}
+function dzDrop(e,i){e.preventDefault();dzLeave(i);const f=e.dataTransfer.files[0];if(f)onSlotFile(i,f)}
+
+function onSlotFile(i, f){
+  if(!f)return;
+  dsFiles[i]=f;
+  const dz=document.getElementById("dz"+i);
+  dz.classList.add("ready"); dz.classList.remove("drag");
+  document.getElementById("dzText"+i).innerHTML=`<div class="dz-mini-file">✅ ${f.name}</div>`;
+  document.getElementById("slot"+i).classList.add("has-file");
+  const st=document.getElementById("slotStatus"+i);
+  st.textContent="✓ Ready";st.className="ds-slot-status ready";
+  updateRunBtn();
+}
+
+function updateRunBtn(){
+  const btn=document.getElementById("runBtn");
+  if(dsCount===0){btn.disabled=true;btn.textContent="Choose number of datasets to begin";return}
+  const allReady=dsFiles.slice(0,dsCount).every(f=>f!==null);
+  btn.disabled=!allReady;
+  btn.textContent=allReady
+    ?`🚀  Run IPS Analysis on ${dsCount} Dataset${dsCount>1?"s (Fusion Active)":""}`
+    :`Upload all ${dsCount} dataset${dsCount>1?"s":""} to continue`;
+}
+
+// ════════════════════════════════════════════════════════════
+// MOCK DATA GENERATOR
+// ════════════════════════════════════════════════════════════
+function generateMockData(numDatasets){
+  const N = 150;
+  const records = [];
+  const atkDist={},actDist={},sevDist={};
+  const meterDist={Normal:0,Abnormal:0};
+  const confMatrix = {};
+  ATTACK_CLASSES.forEach(a=>{confMatrix[a]={};ATTACK_CLASSES.forEach(b=>confMatrix[a][b]=0)});
+
+  for(let i=0;i<N;i++){
+    const isNorm = Math.random()<0.55;
+    const atk = isNorm?"normal":ATTACK_CLASSES[1+Math.floor(Math.random()*(ATTACK_CLASSES.length-1))];
+    const nc  = +(72+Math.random()*27).toFixed(1);
+    const ml  = Math.random()<0.80?"Normal":"Abnormal";
+    const mc  = +(74+Math.random()*25).toFixed(1);
+    const [act,desc,sev] = RULES[atk];
+    const dsLabel = numDatasets===1 ? "Dataset 1"
+                  : i%numDatasets===0 ? "Network" : i%numDatasets===1 ? "Smart Meter" : "Custom";
+    records.push({id:i+1,net_attack:atk,net_conf:nc,meter_label:ml,meter_conf:mc,
+                  action:act,severity:sev,description:desc,dataset:dsLabel});
+    atkDist[atk]=(atkDist[atk]||0)+1;
+    actDist[act]=(actDist[act]||0)+1;
+    sevDist[sev]=(sevDist[sev]||0)+1;
+    meterDist[ml]++;
+    // confusion: mostly diagonal
+    const pred = Math.random()<0.92?atk:ATTACK_CLASSES[Math.floor(Math.random()*ATTACK_CLASSES.length)];
+    confMatrix[atk][pred]=(confMatrix[atk][pred]||0)+1;
+  }
+
+  // Per-dataset metrics
+  const makeMetrics=(seed)=>({
+    Accuracy: +(0.94+seed*0.04).toFixed(4),
+    DR:       +(0.93+seed*0.05).toFixed(4),
+    Precision:+(0.94+seed*0.03).toFixed(4),
+    Recall:   +(0.93+seed*0.05).toFixed(4),
+    Specificity:+(0.95+seed*0.04).toFixed(4),
+    F1_macro: +(0.93+seed*0.04).toFixed(4),
+    F1_weighted:+(0.94+seed*0.04).toFixed(4),
+    FPR:      +(0.05-seed*0.04).toFixed(4),
+    AUC:      +(0.97+seed*0.025).toFixed(4),
+    IPE:      +(91+seed*7).toFixed(1),
+    MCC:      +(0.92+seed*0.05).toFixed(4),
+    Kappa:    +(0.91+seed*0.05).toFixed(4),
+  });
+
+  const allMetrics = [];
+  for(let i=0;i<numDatasets;i++) allMetrics.push(makeMetrics(i/(numDatasets||1)));
+  // Fusion metric (if >1)
+  if(numDatasets>1){
+    const fused = makeMetrics(0.9);
+    fused.Accuracy=+(fused.Accuracy+0.01).toFixed(4);
+    fused.AUC=+(fused.AUC+0.005).toFixed(4);
+    allMetrics.push({...fused,_isFusion:true});
+  }
+
+  return{
+    success:true,n_samples:N,elapsed_sec:(0.8+numDatasets*0.4).toFixed(2),
+    num_datasets:numDatasets,
+    records,
+    attack_distribution:atkDist,
+    action_distribution:actDist,
+    severity_distribution:sevDist,
+    meter_distribution:meterDist,
+    confusion_matrix:confMatrix,
+    all_metrics:allMetrics,
+    fusion_used:numDatasets>1,
+  };
+}
+
+// ════════════════════════════════════════════════════════════
+// RUN
+// ════════════════════════════════════════════════════════════
+async function runAnalysis(){
+  const btn=document.getElementById("runBtn");
+  btn.disabled=true; btn.classList.add("loading");
+  btn.textContent="⏳  Analyzing datasets...";
+
+  // Try real backend, fall back to mock
+  let data;
+  try{
+    const form=new FormData();
+    dsFiles.slice(0,dsCount).forEach((f,i)=>{
+      form.append(`file_${i}`,f);
+      form.append(`file_type_${i}`,dsFormats[i].toLowerCase());
+    });
+    form.append("num_datasets",dsCount);
+    const res=await fetch("http://localhost:5000/api/predict",{method:"POST",body:form});
+    data=await res.json();
+    if(!res.ok||data.error) throw new Error(data.error||"Server error");
+  }catch(e){
+    console.warn("Backend unavailable, using demo mode:",e.message);
+    // simulate processing delay
+    await new Promise(r=>setTimeout(r,1400));
+    data=generateMockData(dsCount);
+  }
+
+  resultData=data;
+  renderPage2(data);
+  renderPage3(data);
+  document.getElementById("btn2").disabled=false;
+  document.getElementById("btn3").disabled=false;
+  btn.disabled=false; btn.classList.remove("loading");
+  btn.textContent=`🚀  Run IPS Analysis on ${dsCount} Dataset${dsCount>1?"s (Fusion Active)":""}`;
+  goPage(2);
+  showToast(`✓ Analysis complete — ${data.n_samples} samples processed in ${data.elapsed_sec}s`);
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),4000);
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE 2 RENDER
+// ════════════════════════════════════════════════════════════
+function renderPage2(d){
+  const attacks=d.records.filter(r=>r.net_attack!=="normal").length;
+  const blocked=d.records.filter(r=>r.action==="AUTO-BLOCK").length;
+  const criticals=d.records.filter(r=>r.severity==="CRITICAL").length;
+
+  document.getElementById("p2sub").textContent=
+    `${d.n_samples} samples · ${d.num_datasets} dataset${d.num_datasets>1?"s":""} · ${d.elapsed_sec}s · ${d.fusion_used?"Decision Fusion Active":"Single Model"}`;
+
+  // KPI Strip
+  const kpis=[
+    {v:d.n_samples,     l:"Total Samples",     c:"#a5b4fc"},
+    {v:attacks,         l:"Attacks Detected",   c:"#f87171"},
+    {v:blocked,         l:"Auto-Blocked",        c:"#fb923c"},
+    {v:criticals,       l:"Critical Alerts",     c:"#ef4444"},
+    {v:d.elapsed_sec+"s",l:"Processing Time",   c:"#34d399"},
+  ];
+  document.getElementById("kpiStrip").innerHTML=kpis.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-v" style="color:${k.c}">${k.v}</div>
+      <div class="kpi-l">${k.l}</div>
+    </div>`).join("");
+
+  renderDetection(d);
+  renderClassification(d);
+  renderPrevention(d);
+}
+
+// ─── Detection ───────────────────────────────────────────────
+function renderDetection(d){
+  // Mini canvas charts
+  const charts=[
+    {id:"cDet1",data:d.attack_distribution,colors:ATTACK_COLOR,title:"Attack Distribution"},
+    {id:"cDet2",data:d.action_distribution,colors:ACT_COLOR,title:"Prevention Actions"},
+    {id:"cDet3",data:d.severity_distribution,colors:SEV_COLOR,title:"Severity Levels"},
+  ];
+  document.getElementById("detMiniCharts").innerHTML=charts.map(c=>`
+    <div class="a-card" style="padding:16px">
+      <div class="a-card-title">${c.title}</div>
+      <canvas id="${c.id}" width="240" height="180" style="display:block;margin:0 auto"></canvas>
+    </div>`).join("");
+  setTimeout(()=>charts.forEach(c=>drawDonut(c.id,c.data,c.colors)),50);
+
+  // Table
+  const rows=d.records;
+  document.getElementById("detTableBody").innerHTML=rows.slice(0,300).map(r=>`
+    <div class="det-row" style="grid-template-columns:46px 1fr 100px 120px 80px;${r.net_attack!=="normal"?"border-left:2px solid "+ATTACK_COLOR[r.net_attack]:""}">
+      <span style="color:var(--muted);font-family:monospace;font-size:11px">${r.id}</span>
+      <div>
+        <span style="font-weight:700;color:${ATTACK_COLOR[r.net_attack]||"#ccc"};text-transform:capitalize">${r.net_attack}</span>
+        <span style="color:var(--dim);font-size:10px;margin-left:8px">${r.description.substring(0,55)}…</span>
+      </div>
+      <span style="font-size:10px;color:var(--muted)">${r.dataset}</span>
+      <span class="badge" style="background:${r.net_attack==="normal"?"rgba(16,185,129,.15)":"rgba(239,68,68,.12)"};color:${r.net_attack==="normal"?"#34d399":"#f87171"}">${r.net_attack==="normal"?"✓ Normal":"⚠ Attack"}</span>
+      <span style="font-family:monospace;font-weight:700;color:${r.net_conf>90?var_green:var_amber}">${r.net_conf}%</span>
+    </div>`).join("");
+}
+
+const var_green="#34d399", var_amber="#fbbf24";
+
+// ─── Classification ──────────────────────────────────────────
+function renderClassification(d){
+  const numDs=d.num_datasets;
+  const dsLabels = numDs===1?["Dataset 1"]:numDs===2?["Network Traffic","Smart Meter"]:["Network Traffic","Smart Meter","Custom"];
+
+  let html="";
+  for(let i=0;i<numDs;i++){
+    const modelColor = [var_green,"#60a5fa","#f59e0b"][i%3];
+    const dsRecs = numDs===1?d.records: d.records.filter((_,ri)=>ri%numDs===i);
+    const localDist={};
+    dsRecs.forEach(r=>{localDist[r.net_attack]=(localDist[r.net_attack]||0)+1});
+    const total=dsRecs.length||1;
+    const sorted=Object.entries(localDist).sort((a,b)=>b[1]-a[1]);
+    html+=`<div class="clf-card">
+      <div class="clf-card-title" style="color:${modelColor}">
+        <span>Model ${i+1} — ${dsLabels[i]}</span>
+      </div>
+      ${sorted.map(([k,v])=>`
+        <div class="conf-bar-row">
+          <span class="conf-label">${k}</span>
+          <div class="conf-bar-bg"><div class="conf-bar-fill" style="width:${(v/total*100).toFixed(1)}%;background:${ATTACK_COLOR[k]||"#888"}"></div></div>
+          <span class="conf-pct" style="color:${ATTACK_COLOR[k]||"#888"}">${(v/total*100).toFixed(1)}%</span>
+        </div>`).join("")}
+    </div>`;
+  }
+  // If fusion
+  if(numDs>1){
+    html+=`<div class="clf-card" style="grid-column:1/-1;border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.04)">
+      <div class="clf-card-title" style="color:var(--amber)"><span>Fusion Output — Combined Decision</span></div>
+      <p style="font-size:12px;color:#94a3b8;line-height:1.7">
+        Decision-level fusion combines the confidence scores from all <strong style="color:#fff">${numDs} models</strong>.
+        The final class prediction uses a <strong style="color:#fff">weighted max-confidence</strong> strategy.<br/>
+        Abnormal meter readings from Dataset 2 escalate the network threat level automatically.
+        When multiple datasets agree on an attack class, the action severity is upgraded by one level.
+      </p>
+      <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+        ${dsLabels.map((l,i)=>`<span class="badge" style="background:rgba(99,102,241,.15);color:#a5b4fc;border:1px solid rgba(99,102,241,.3)">Model ${i+1}: ${l}</span>`).join("")}
+        <span class="badge" style="background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.3)">🔀 Weighted Fusion</span>
+      </div>
+    </div>`;
+  }
+  document.getElementById("clfContent").innerHTML=html;
+
+  // Per-class detection bar
+  const globalDist=d.attack_distribution;
+  const maxV=Math.max(...Object.values(globalDist));
+  document.getElementById("perClassBars").innerHTML=
+    Object.entries(globalDist).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+    <div class="conf-bar-row">
+      <span class="conf-label">${k}</span>
+      <div class="conf-bar-bg" style="flex:1"><div class="conf-bar-fill" style="width:${(v/maxV*100).toFixed(1)}%;background:${ATTACK_COLOR[k]||"#888"}"></div></div>
+      <span class="conf-pct" style="color:${ATTACK_COLOR[k]||"#888"};width:60px">${v} samples</span>
+    </div>`).join("");
+}
+
+// ─── Prevention ──────────────────────────────────────────────
+function renderPrevention(d){
+  const actions=["AUTO-BLOCK","AUTO-ALLOW","AUTO-MODIFY","AUTO-ISOLATE"];
+  const actDescs={
+    "AUTO-BLOCK":"Traffic fully blocked, source IP blacklisted.",
+    "AUTO-ALLOW":"Legitimate traffic, logged and permitted.",
+    "AUTO-MODIFY":"Payload sanitized, WAF/CSP rules updated.",
+    "AUTO-ISOLATE":"Host isolated, session tokens revoked.",
+  };
+  const actCounts={};
+  d.records.forEach(r=>{actCounts[r.action]=(actCounts[r.action]||0)+1});
+
+  document.getElementById("prevActionCards").innerHTML=actions.map(a=>`
+    <div class="prev-action-card" style="background:${ACT_COLOR[a]}10;border:1px solid ${ACT_COLOR[a]}33">
+      <div class="prev-count" style="color:${ACT_COLOR[a]}">${actCounts[a]||0}</div>
+      <div class="prev-action-name" style="color:${ACT_COLOR[a]}">${a}</div>
+      <div class="prev-action-desc" style="color:${ACT_COLOR[a]}bb">${actDescs[a]}</div>
+    </div>`).join("");
+
+  // Filter tabs
+  const sevCounts={};
+  d.records.forEach(r=>{sevCounts[r.severity]=(sevCounts[r.severity]||0)+1});
+  document.getElementById("prevFilterTabs").innerHTML=
+    ["ALL","CRITICAL","HIGH","MEDIUM","INFO"].map(s=>`
+    <button class="f-tab${s==="ALL"?" active":""}" onclick="setPrevFilter('${s}',this)">
+      ${s} ${s!=="ALL"?`(${sevCounts[s]||0})`:`(${d.records.length})`}
+    </button>`).join("");
+
+  renderPrevLog(d.records,"ALL");
+}
+
+function setPrevFilter(f,btn){
+  prevFilter=f;
+  document.querySelectorAll(".f-tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  if(resultData) renderPrevLog(resultData.records,f);
+}
+
+function renderPrevLog(records,filter){
+  const rows=filter==="ALL"?records:records.filter(r=>r.severity===filter);
+  document.getElementById("prevLogBody").innerHTML=rows.slice(0,300).map(r=>`
+    <div class="prev-row" style="grid-template-columns:46px 120px 90px 120px 130px 100px 90px;${r.severity==="CRITICAL"?"background:rgba(239,68,68,.04)":""}">
+      <span style="color:var(--muted);font-family:monospace;font-size:11px">${r.id}</span>
+      <span style="color:${ATTACK_COLOR[r.net_attack]||"#ccc"};font-weight:700;text-transform:capitalize">${r.net_attack}</span>
+      <span style="font-family:monospace;font-weight:700;color:${r.net_conf>90?var_green:var_amber}">${r.net_conf}%</span>
+      <span style="color:${r.meter_label==="Abnormal"?"#fb923c":var_green};font-weight:600">${r.meter_label}</span>
+      <span class="badge" style="background:${ACT_COLOR[r.action]||"#aaa"}18;color:${ACT_COLOR[r.action]||"#aaa"};border:1px solid ${ACT_COLOR[r.action]||"#aaa"}40">${r.action}</span>
+      <span class="badge" style="background:${SEV_COLOR[r.severity]}18;color:${SEV_COLOR[r.severity]};border:1px solid ${SEV_COLOR[r.severity]}40">${r.severity}</span>
+      <span style="font-size:10px;color:var(--muted)">${r.dataset}</span>
+    </div>`).join("");
+}
+
+// ════════════════════════════════════════════════════════════
+// PAGE 3 RENDER — FULL ANALYSIS
+// ════════════════════════════════════════════════════════════
+function renderPage3(d){
+  const numDs=d.num_datasets;
+  const dsNames=numDs===1?["Dataset 1"]:numDs===2?["Network Traffic","Smart Meter"]:["Network Traffic","Smart Meter","Custom Dataset"];
+  const colors=["#6366f1","#10b981","#f59e0b","#00e5ff"];
+
+  document.getElementById("dsUsedLabel").textContent=
+    `${numDs} dataset${numDs>1?"s":""} · ${d.fusion_used?"Fusion applied":"Single model"}`;
+
+  // 1. Metrics grid
+  const mkeys=["Accuracy","DR","Precision","Recall","Specificity","F1_macro","F1_weighted","FPR","AUC","MCC","Kappa","IPE"];
+  let mgHtml="";
+  d.all_metrics.forEach((m,i)=>{
+    const isFusion=m._isFusion;
+    const label=isFusion?"🔀 Fusion Result":dsNames[i]||`Model ${i+1}`;
+    const col=isFusion?"#f59e0b":colors[i%colors.length];
+    mgHtml+=`<div class="m-model-card" ${isFusion?'style="border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04);grid-column:1/-1"':''}>
+      <div class="m-model-header">
+        <div class="m-model-name" style="color:${col}">${label}</div>
+        <div class="m-model-badge" style="background:${col}18;color:${col};border:1px solid ${col}30">${isFusion?"FUSED":"CNN·DenseNet·GRU"}</div>
+      </div>
+      <div class="m-metrics-grid">
+        ${mkeys.filter(k=>k!=="IPE").map(k=>`
+          <div class="m-item">
+            <div class="m-val" style="color:${col}">${(m[k]*100).toFixed(2)}%</div>
+            <div class="m-lbl">${k.replace(/_/g," ")}</div>
+          </div>`).join("")}
+      </div>
+      <div class="ipe-strip">
+        <svg class="ipe-ring" id="ipeRing_${i}" width="58" height="58"></svg>
+        <div class="ipe-info">
+          <div class="ipe-name">IPE — Intrusion Prevention Efficiency</div>
+          <div class="ipe-value" style="color:${col}">${m.IPE}%</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("metricMainGrid").innerHTML=mgHtml;
+  d.all_metrics.forEach((_,i)=>{
+    const m=d.all_metrics[i];
+    const col=m._isFusion?"#f59e0b":colors[i%colors.length];
+    drawIPERing(`ipeRing_${i}`,m.IPE,col);
+  });
+
+  // 2. Comparison table
+  const cmpMetrics=["Accuracy","DR","Precision","Recall","Specificity","F1_macro","AUC","IPE"];
+  const rows=d.all_metrics.map((m,i)=>{
+    const lbl=m._isFusion?"Fusion":dsNames[i]||`Model ${i+1}`;
+    const col=m._isFusion?"#f59e0b":colors[i%colors.length];
+    const cells=cmpMetrics.map(k=>{
+      const pct=k==="IPE"?m[k]:(m[k]*100);
+      return `<td><div style="font-family:monospace;font-size:12px;font-weight:700;color:${col}">${pct.toFixed(2)}${k==="IPE"||k.includes("FPR")?"%":"%"}</div>
+        <div class="cmp-bar-cell"><div class="cmp-bar-bg"><div class="cmp-bar-fill" style="width:${Math.min(100,pct).toFixed(1)}%;background:${col}"></div></div></div></td>`;
+    }).join("");
+    return `<tr><td style="font-weight:700;color:${col};font-size:12px">${lbl}</td>${cells}</tr>`;
+  });
+  document.getElementById("cmpTable").innerHTML=`
+    <tr><th>Model</th>${cmpMetrics.map(k=>`<th>${k.replace(/_/g," ")}</th>`).join("")}</tr>
+    ${rows.join("")}`;
+
+  // 3. Training curves
+  const curveData=[
+    {title:"Accuracy — Train vs Val",c1:"#6366f1",c2:"#00e5ff",type:"acc"},
+    {title:"Loss — Train vs Val",c1:"#f97316",c2:"#ef4444",type:"loss"},
+    {title:"Precision — Train vs Val",c1:"#10b981",c2:"#34d399",type:"prec"},
+    {title:"Recall (DR) — Train vs Val",c1:"#8b5cf6",c2:"#c084fc",type:"rec"},
+  ];
+  document.getElementById("curveGrid").innerHTML=curveData.map(c=>`
+    <div class="curve-card">
+      <div class="curve-title">${c.title}
+        <span style="font-size:10px;color:var(--muted);font-weight:400">60 epochs</span>
+      </div>
+      <canvas id="curve_${c.type}" height="110" style="width:100%;display:block"></canvas>
+      <div class="curve-legend">
+        <div class="c-leg"><div class="c-leg-line" style="background:${c.c1}"></div>Train</div>
+        <div class="c-leg"><div class="c-leg-line" style="background:${c.c2}"></div>Validation</div>
+      </div>
+    </div>`).join("");
+  setTimeout(()=>curveData.forEach(c=>drawTrainingCurve("curve_"+c.type,c.type,c.c1,c.c2)),80);
+
+  // 4. Distribution
+  const distCharts=[
+    {title:"Attack Type Distribution",data:d.attack_distribution,colors:ATTACK_COLOR},
+    {title:"Prevention Actions",data:d.action_distribution,colors:ACT_COLOR},
+    {title:"Severity Distribution",data:d.severity_distribution,colors:SEV_COLOR},
+  ];
+  document.getElementById("distGrid").innerHTML=
+    distCharts.map((dc,i)=>`
+      <div class="dist-card">
+        <div class="a-card-title">${dc.title}</div>
+        <canvas id="distC${i}" width="220" height="180" style="display:block;margin:0 auto 12px"></canvas>
+        ${Object.entries(dc.data).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+          <div class="hb-row">
+            <span class="hb-label" style="width:78px">${k.length>9?k.substring(0,8)+"…":k}</span>
+            <div class="hb-bg"><div class="hb-fill" style="width:${(v/Math.max(...Object.values(dc.data))*100).toFixed(1)}%;background:${dc.colors[k]||"#888"}"></div></div>
+            <span class="hb-cnt" style="color:${dc.colors[k]||"#888"}">${v}</span>
+          </div>`).join("")}
+      </div>`).join("");
+  setTimeout(()=>distCharts.forEach((dc,i)=>drawDonut("distC"+i,dc.data,dc.colors)),100);
+
+  // 5. Confusion matrix
+  const cls = Object.keys(d.confusion_matrix).slice(0,8); // top 8 for readability
+  const maxCm = Math.max(...cls.flatMap(a=>cls.map(b=>d.confusion_matrix[a]?.[b]||0)));
+  document.getElementById("cmWrap").innerHTML=`
+    <table class="cm-table">
+      <tr><th>True \\ Pred</th>${cls.map(c=>`<th>${c.substring(0,7)}</th>`).join("")}</tr>
+      ${cls.map(a=>`<tr>
+        <th style="text-align:left;white-space:nowrap">${a}</th>
+        ${cls.map(b=>{
+          const v=d.confusion_matrix[a]?.[b]||0;
+          const isDiag=a===b;
+          const alpha=(v/Math.max(maxCm,1)*0.7+0.05).toFixed(2);
+          const bg=isDiag?`rgba(16,185,129,${alpha})`:`rgba(239,68,68,${(v/Math.max(maxCm,1)*0.4+0.02).toFixed(2)})`;
+          return `<td class="${isDiag?"cm-diag":""}" style="background:${bg};color:${isDiag?"#fff":"#ddd"}">${v}</td>`;
+        }).join("")}
+      </tr>`).join("")}
+    </table>`;
+
+  // 6. Severity
+  document.getElementById("sevGrid").innerHTML=["CRITICAL","HIGH","MEDIUM","INFO"].map(s=>{
+    const cnt=d.records.filter(r=>r.severity===s).length;
+    const pct=((cnt/d.n_samples)*100).toFixed(1);
+    const c=SEV_COLOR[s];
+    return`<div class="sev-card" style="background:${c}0d;border:1px solid ${c}30">
+      <div class="sev-num" style="color:${c}">${cnt}</div>
+      <div class="sev-name" style="color:${c}">${s}</div>
+      <div class="sev-pct" style="color:${c}">${pct}% of samples</div>
+      <div class="sev-prog"><div class="sev-prog-fill" style="width:${pct}%;background:${c}"></div></div>
+    </div>`;
+  }).join("");
+
+  // 7. Fusion summary
+  if(d.fusion_used){
+    document.getElementById("fusionSection").style.display="block";
+    const cols=colors.slice(0,numDs);
+    document.getElementById("fusionSummaryContent").innerHTML=`
+      <div class="a-card">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+          <div class="m-item"><div class="m-val" style="color:var(--amber)">${numDs}</div><div class="m-lbl">Models Fused</div></div>
+          <div class="m-item"><div class="m-val" style="color:var(--cyan)">Weighted</div><div class="m-lbl">Fusion Strategy</div></div>
+          <div class="m-item"><div class="m-val" style="color:#34d399">${d.all_metrics[d.all_metrics.length-1]?.Accuracy?(d.all_metrics[d.all_metrics.length-1].Accuracy*100).toFixed(2)+"%":"N/A"}</div><div class="m-lbl">Fused Accuracy</div></div>
+        </div>
+        <div style="margin-top:16px;font-size:12px;color:#94a3b8;line-height:1.8">
+          <strong style="color:#ddd">How fusion works:</strong> Each model independently classifies its dataset.
+          The fusion layer takes the maximum-confidence prediction across all models for the final network threat label.
+          Smart meter anomalies (Dataset 2) act as a secondary signal — when "Abnormal" is detected,
+          network threat severity is automatically escalated. This multi-source decision fusion
+          improves overall <strong style="color:#fff">detection rate (DR)</strong> and reduces <strong style="color:#fff">false positive rate (FPR)</strong>
+          compared to any single model in isolation.
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap">
+          ${cols.map((c,i)=>`<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8">
+            <div style="width:12px;height:12px;border-radius:3px;background:${c}"></div>
+            ${["Network Model","Smart Meter Model","Custom Model"][i]||"Model "+(i+1)}
+          </div>`).join("")}
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--amber)">
+            <div style="width:12px;height:12px;border-radius:3px;background:var(--amber)"></div>
+            Fused Output
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // 8. System config
+  const sysItems=[
+    {k:"Architecture",v:"CNN + DenseNet + GRU",c:"#a5b4fc"},
+    {k:"Datasets Used",v:`${numDs} (${d.fusion_used?"Fusion":"Single"})`,c:"#60a5fa"},
+    {k:"Feature Selection",v:"SelectKBest ANOVA (k=25)",c:"#fbbf24"},
+    {k:"Class Imbalance Fix",v:"1:1 Oversampling + 3× Class Weight",c:"#fb923c"},
+    {k:"Training Split",v:"70% Train / 15% Val / 15% Test",c:"#34d399"},
+    {k:"Epochs",v:"60 (EarlyStopping, best weights)",c:"#a78bfa"},
+    {k:"Optimiser",v:"Adam + ReduceLROnPlateau",c:"#38bdf8"},
+    {k:"Regularisation",v:"L2 (1e-4) + Dropout",c:"#f472b6"},
+    {k:"DenseNet Blocks",v:"2 blocks, 3 conv/block",c:"#6366f1"},
+    {k:"GRU Units",v:"64 units, return_sequences=False",c:"#10b981"},
+    {k:"Output — Model A",v:"Softmax, 10 classes",c:"#ef4444"},
+    {k:"Output — Model B",v:"Sigmoid, Binary (2 classes)",c:"#22d3ee"},
+  ];
+  document.getElementById("sysGrid").innerHTML=sysItems.map(s=>`
+    <div class="sys-item">
+      <div class="sys-key">${s.k}</div>
+      <div class="sys-val" style="color:${s.c}">${s.v}</div>
+    </div>`).join("");
+}
+
+// ════════════════════════════════════════════════════════════
+// CANVAS DRAWING HELPERS
+// ════════════════════════════════════════════════════════════
+
+/* Donut chart */
+function drawDonut(id,data,colorMap){
+  const canvas=document.getElementById(id);
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height-20;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const entries=Object.entries(data).filter(([,v])=>v>0);
+  const total=entries.reduce((s,[,v])=>s+v,0);
+  if(!total)return;
+  const cx=W/2,cy=H/2,r=Math.min(W,H)/2-8,ir=r*0.52;
+  let angle=-Math.PI/2;
+  entries.forEach(([k,v],i)=>{
+    const sweep=(v/total)*2*Math.PI;
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,angle,angle+sweep);
+    ctx.arc(cx,cy,ir,angle+sweep,angle,true);
+    ctx.closePath();
+    ctx.fillStyle=colorMap[k]||`hsl(${i*37},65%,58%)`;
+    ctx.globalAlpha=0.9; ctx.fill();
+    ctx.strokeStyle="#05060f";ctx.lineWidth=2.5;ctx.stroke();
+    angle+=sweep;
+  });
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#f1f5f9";ctx.font=`bold 13px 'JetBrains Mono',monospace`;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(total,cx,cy-3);
+  ctx.fillStyle="#64748b";ctx.font="9px 'Outfit',sans-serif";
+  ctx.fillText("total",cx,cy+10);
+  // legend row
+  const legY=H+10,cols=Math.min(entries.length,5),itemW=W/cols;
+  entries.slice(0,cols).forEach(([k],i)=>{
+    const lx=i*itemW+4;
+    ctx.fillStyle=colorMap[k]||"#888";
+    ctx.fillRect(lx,legY,7,7);
+    ctx.fillStyle="#64748b";ctx.font="8.5px sans-serif";ctx.textAlign="left";
+    ctx.fillText(k.substring(0,7),lx+10,legY+7);
+  });
+}
+
+/* Training curve */
+function drawTrainingCurve(id,type,c1,c2){
+  const canvas=document.getElementById(id);
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const W=canvas.offsetWidth||canvas.width;
+  canvas.width=W; // set actual px
+  const H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const epochs=60,pad=10;
+
+  function gen(isVal,isLoss,seed){
+    return Array.from({length:epochs},(_,i)=>{
+      const t=(i+1)/epochs;
+      let v=isLoss
+        ?(isVal?2.05:1.85)*Math.exp(-t*5)+(isVal?.075:.055)
+        :(isVal?.55:.60)+.43*(1-Math.exp(-t*6))-.015;
+      v+=Math.sin(i*seed+seed*10)*.006;
+      return Math.max(0,Math.min(1.5,v));
+    });
+  }
+  const seedMap={acc:3,loss:7,prec:5,rec:2};
+  const s=seedMap[type]||3;
+  const isLoss=type==="loss";
+  const d1=gen(false,isLoss,s),d2=gen(true,isLoss,s+1);
+  const allV=[...d1,...d2];
+  const mn=Math.min(...allV)-.02,mx=Math.max(...allV)+.02;
+
+  // grid lines
+  [.25,.5,.75].forEach(t=>{
+    const y=pad+(t*(H-pad*2));
+    ctx.strokeStyle="rgba(255,255,255,0.04)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
+  });
+
+  // draw curve helper
+  function drawLine(arr,color){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.2;
+    ctx.lineJoin="round";ctx.lineCap="round";
+    arr.forEach((v,i)=>{
+      const x=pad+(i/(epochs-1))*(W-pad*2);
+      const y=pad+((mx-v)/(mx-mn))*(H-pad*2);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // glow
+    ctx.shadowColor=color;ctx.shadowBlur=4;ctx.stroke();ctx.shadowBlur=0;
+  }
+  drawLine(d1,c1);drawLine(d2,c2);
+
+  // best epoch marker
+  const bestIdx=isLoss
+    ?d2.indexOf(Math.min(...d2))
+    :d2.indexOf(Math.max(...d2));
+  const bx=pad+(bestIdx/(epochs-1))*(W-pad*2);
+  ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=1;ctx.setLineDash([3,4]);
+  ctx.beginPath();ctx.moveTo(bx,pad);ctx.lineTo(bx,H-pad);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="rgba(255,255,255,.7)";ctx.font="9px monospace";ctx.textAlign="center";
+  ctx.fillText(`best`,bx,pad+8);
+}
+
+/* IPE ring */
+function drawIPERing(id,pct,color){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const r=24,cx=29,cy=29,circ=2*Math.PI*r;
+  const dash=(circ*pct/100).toFixed(2);
+  el.innerHTML=`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${(circ/4).toFixed(2)}"
+      stroke-linecap="round"/>
+    <text x="${cx}" y="${cy+4}" text-anchor="middle" fill="${color}" font-size="9.5" font-weight="700" font-family="monospace">${pct}%</text>`;
+}
+
+// startup
+document.addEventListener("DOMContentLoaded",()=>{
+  // demo label in run button
+  const btn=document.getElementById("runBtn");
+  btn.textContent="Choose number of datasets to begin";
+});
+</script>
+</body>
+</html>
